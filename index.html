@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Happy Birthday ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#080711;font-family:'Plus Jakarta Sans',sans-serif}
+canvas{position:fixed;inset:0;z-index:0}
+
+/* Ambient nebula */
+.nb{position:fixed;border-radius:50%;pointer-events:none;z-index:1;mix-blend-mode:screen;animation:nbf 12s ease-in-out infinite}
+#n1{width:700px;height:700px;background:radial-gradient(circle,rgba(124,77,255,.25) 0%,transparent 65%);top:-180px;right:-180px;animation-duration:14s}
+#n2{width:500px;height:500px;background:radial-gradient(circle,rgba(233,30,140,.18) 0%,transparent 65%);bottom:-120px;left:-80px;animation-duration:18s;animation-direction:reverse}
+#n3{width:350px;height:350px;background:radial-gradient(circle,rgba(63,81,181,.16) 0%,transparent 65%);top:35%;left:5%;animation-duration:22s}
+@keyframes nbf{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(25px,18px) scale(1.1)}}
+
+/* UI / Controls Center */
+#ui{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;pointer-events:none}
+#p1{display:flex;flex-direction:column;align-items:center;gap:2rem;opacity:0;pointer-events:auto;text-align:center}
+.tag{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.1rem,2.8vw,1.65rem);color:#e8d5ff;letter-spacing:.06em;text-shadow:0 0 40px rgba(180,120,255,.7),0 0 80px rgba(124,77,255,.3);animation:tagPulse 3s ease-in-out infinite}
+@keyframes tagPulse{0%,100%{text-shadow:0 0 40px rgba(180,120,255,.7),0 0 80px rgba(124,77,255,.3)}50%{text-shadow:0 0 60px rgba(243,229,171,.8),0 0 100px rgba(243,229,171,.4)}}
+#btn{background:linear-gradient(135deg,rgba(243,229,171,.1),rgba(233,30,140,.08));border:1px solid rgba(243,229,171,.5);border-radius:50px;padding:.85rem 2.8rem;cursor:pointer;pointer-events:auto;font-family:'Plus Jakarta Sans',sans-serif;font-size:.88rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#f3e5ab;position:relative;overflow:hidden;transition:all .4s;animation:btnGlow 2.5s ease-in-out infinite}
+#btn::before{content:'';position:absolute;inset:0;border-radius:50px;background:linear-gradient(135deg,rgba(243,229,171,.25),rgba(233,30,140,.15));opacity:0;transition:opacity .4s}
+#btn:hover::before{opacity:1}
+#btn:hover{border-color:rgba(243,229,171,.95);box-shadow:0 0 50px rgba(243,229,171,.45),0 0 100px rgba(233,30,140,.35);transform:scale(1.06) translateY(-2px)}
+@keyframes btnGlow{0%,100%{box-shadow:0 0 20px rgba(243,229,171,.25)}50%{box-shadow:0 0 40px rgba(243,229,171,.5),0 0 80px rgba(233,30,140,.35)}}
+
+/* Glassmorphic card - dynamic margins to prevent cutoff */
+#card{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:3rem 1.5rem;opacity:0;pointer-events:none;overflow-y:auto;transition:opacity 0.8s ease}
+#ci{max-width:540px;width:100%;margin:auto;background:linear-gradient(160deg,rgba(22,9,48,.86),rgba(8,5,22,.95));border:1px solid rgba(243,229,171,.25);border-radius:28px;backdrop-filter:blur(36px);-webkit-backdrop-filter:blur(36px);padding:clamp(2rem,5vw,3.2rem) clamp(1.6rem,5vw,2.8rem);box-shadow:0 25px 80px rgba(0,0,0,0.65),0 0 100px rgba(124,77,255,.25),inset 0 1px 0 rgba(243,229,171,.15);position:relative;overflow:hidden;transform:perspective(1000px) rotateX(0deg) rotateY(0deg);transition:transform .12s linear}
+#ci::before{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(243,229,171,.08),transparent);animation:shimmer 4s ease-in-out infinite;pointer-events:none}
+@keyframes shimmer{0%{left:-60%}100%{left:120%}}
+.ck{font-size:2.4rem;display:block;text-align:center;margin-bottom:.9rem;filter:drop-shadow(0 0 16px rgba(243,229,171,.7));animation:cakeFloat 3s ease-in-out infinite}
+@keyframes cakeFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.05)}}
+.ct{font-family:'Playfair Display',serif;font-size:clamp(1.5rem,4vw,2.1rem);color:#f3e5ab;text-align:center;line-height:1.3;margin-bottom:.35rem;text-shadow:0 0 40px rgba(243,229,171,.5)}
+.cs{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,30,140,.8);text-align:center;margin-bottom:1.5rem}
+.dv{width:52px;height:1px;background:linear-gradient(90deg,transparent,rgba(243,229,171,.6),transparent);margin:0 auto 1.5rem}
+.cm{font-size:clamp(.82rem,1.8vw,.95rem);line-height:1.92;color:rgba(235,225,255,.82);font-weight:300}
+.cm strong,.gd{color:#f3e5ab;font-weight:500}
+.cm .rs{color:#ff9eb5;font-weight:400}
+.rl{margin-top:1.5rem;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(243,229,171,.35);text-align:center}
+#cb{display:block;margin:1.5rem auto 0;padding:.55rem 1.9rem;border:1px solid rgba(243,229,171,.3);border-radius:50px;background:transparent;color:rgba(243,229,171,.75);font-family:'Plus Jakarta Sans',sans-serif;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:all .35s}
+#cb:hover{background:rgba(243,229,171,.12);border-color:rgba(243,229,171,.7);color:#f3e5ab;box-shadow:0 0 30px rgba(243,229,171,.25)}
+
+/* Hint for interactive drag */
+#hint{position:fixed;bottom:2.5rem;left:50%;transform:translateX(-50%);font-family:'Plus Jakarta Sans',sans-serif;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,229,171,.35);pointer-events:none;z-index:9;text-align:center;transition:opacity 0.6s ease}
+
+/* Glassmorphic Mute Button */
+#mute-btn{position:fixed;top:1.5rem;right:1.5rem;z-index:30;background:rgba(255,255,255,.05);border:1px solid rgba(243,229,171,.3);border-radius:50%;width:44px;height:44px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#f3e5ab;font-size:1.1rem;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:all .3s;opacity:0;pointer-events:none}
+#mute-btn:hover{background:rgba(243,229,171,.12);border-color:rgba(243,229,171,.7);box-shadow:0 0 15px rgba(243,229,171,.2)}
+
+/* Motivational Quote Card */
+#quote-card{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:2rem;opacity:0;pointer-events:none;transition:opacity 1.5s ease;cursor:pointer}
+#qi{max-width:460px;width:100%;text-align:center;background:rgba(8,5,22,0.45);border:1px solid rgba(243,229,171,0.15);border-radius:20px;padding:2.5rem 2rem;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 20px 50px rgba(0,0,0,0.5);cursor:default}
+.qt{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.1rem, 2.5vw, 1.35rem);color:#f3e5ab;line-height:1.6;margin-bottom:1.5rem}
+.qs{font-size:0.75rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(233,30,140,0.8)}
+</style>
+</head>
+<body>
+<div class="nb" id="n1"></div>
+<div class="nb" id="n2"></div>
+<div class="nb" id="n3"></div>
+<div id="ui">
+  <div id="p1">
+    <p class="tag">A universe waiting for you.</p>
+    <button id="btn">Click to Unlock &nbsp;✦</button>
+  </div>
+</div>
+<div id="hint">Drag to rotate crystal &nbsp;|&nbsp; Move mouse to bloom</div>
+<button id="mute-btn">🔊</button>
+<div id="card">
+  <div id="ci">
+    <span class="ck">🎂</span>
+    <div class="ct">Happy Birthday,<br/>Sharmila Kumar!</div>
+    <div class="cs">So grateful to have you in my life</div>
+    <div class="dv"></div>
+    <div class="cm">
+      I wanted to write something genuine to say how much your friendship means to me. Thank you for always being there, for the laughs, the talks, and just being someone I can completely trust. You have a way of making everything brighter around you.<br/><br/>
+      On your birthday, I hope you feel surrounded by warmth and happiness. May this coming year bring you peace, laughter, and all the simple, beautiful things you deserve.<br/><br/>
+      Thank you for being such an <span class="gd">amazing friend</span>. I value all our memories together, and I look forward to making many more.<br/><br/>
+      <span class="rs">Have the absolute best birthday! 🌹</span>
+    </div>
+    <div class="rl">✦ &nbsp; written in starlight &nbsp; ✦</div>
+    <button id="cb">With all my love &nbsp;♡</button>
+  </div>
+</div>
+
+<div id="quote-card">
+  <div id="qi">
+    <div class="qt">
+      "May you always have the courage to follow your dreams, the strength to overcome challenges, and a heart full of hope. The universe is always waiting for you."
+    </div>
+    <div class="qs">✦ &nbsp; Shine Bright &nbsp; ✦</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script>
+(()=>{
+const W=()=>innerWidth,H=()=>innerHeight;
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.setSize(W(),H());
+R.toneMapping=THREE.ACESFilmicToneMapping;
+R.toneMappingExposure=1.4;
+document.body.insertBefore(R.domElement,document.body.firstChild);
+
+const S=new THREE.Scene();
+S.background=new THREE.Color(0x080711);
+S.fog=new THREE.FogExp2(0x080711,.038);
+
+const C=new THREE.PerspectiveCamera(58,W()/H(),.1,500);
+C.position.z=9;
+
+/* Lights */
+S.add(new THREE.AmbientLight(0x2a0a5e,1.4));
+const L1=new THREE.PointLight(0x9b59b6,4,30);L1.position.set(5,5,5);S.add(L1);
+const L2=new THREE.PointLight(0xe91e8c,3,25);L2.position.set(-5,-3,4);S.add(L2);
+const L3=new THREE.PointLight(0xf3e5ab,0,22);L3.position.set(0,0,2);S.add(L3);
+const L4=new THREE.PointLight(0x7c4dff,2,18);L4.position.set(0,5,2);S.add(L4);
+
+/* Stars background */
+const sg=new THREE.BufferGeometry();
+const sp=new Float32Array(4000*3);
+const sc=new Float32Array(4000*3);
+const starCols=[new THREE.Color(0xf3e5ab),new THREE.Color(0xe8d5ff),new THREE.Color(0xff9eb5),new THREE.Color(0xffffff)];
+for(let i=0;i<4000;i++){
+  sp[i*3]=(Math.random()-.5)*180;sp[i*3+1]=(Math.random()-.5)*180;sp[i*3+2]=(Math.random()-.5)*180;
+  const c=starCols[Math.floor(Math.random()*starCols.length)];
+  sc[i*3]=c.r;sc[i*3+1]=c.g;sc[i*3+2]=c.b;
+}
+sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+sg.setAttribute('color',new THREE.BufferAttribute(sc,3));
+S.add(new THREE.Points(sg,new THREE.PointsMaterial({size:.14,vertexColors:true,transparent:true,opacity:.8,sizeAttenuation:true})));
+
+/* Crystal gem */
+const GG=new THREE.Group();S.add(GG);
+const icoG=new THREE.IcosahedronGeometry(1.5,1);
+
+/* Build face panels */
+const panels=[],pPos=icoG.attributes.position.array;
+const faceMatFn=(h)=>{
+  const c=new THREE.Color().setHSL(h,.7,.35);
+  const e=new THREE.Color().setHSL(h,.9,.6);
+  return new THREE.MeshPhongMaterial({color:c,emissive:e,emissiveIntensity:.3,transparent:true,opacity:.8,shininess:200,specular:0xffffff,side:THREE.DoubleSide});
+};
+const hues=[.78,.72,.82,.68,.75,.8,.65,.85];
+for(let f=0;f<Math.floor(pPos.length/9);f++){
+  const vts=[];
+  for(let v=0;v<3;v++){const i=(f*3+v)*3;vts.push(new THREE.Vector3(pPos[i],pPos[i+1],pPos[i+2]));}
+  const g=new THREE.BufferGeometry().setFromPoints(vts);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,faceMatFn(hues[f%hues.length]));
+  const ctr=new THREE.Vector3().add(vts[0]).add(vts[1]).add(vts[2]).divideScalar(3);
+  m.userData={n:ctr.clone().normalize(),o:ctr.clone()};
+  panels.push(m);GG.add(m);
+}
+
+/* Wireframe glow */
+const wfM=new THREE.Mesh(new THREE.IcosahedronGeometry(1.55,1),new THREE.MeshBasicMaterial({color:0xf3e5ab,wireframe:true,transparent:true,opacity:.2}));
+GG.add(wfM);
+const wfM2=new THREE.Mesh(new THREE.IcosahedronGeometry(1.58,0),new THREE.MeshBasicMaterial({color:0xe91e8c,wireframe:true,transparent:true,opacity:.08}));
+GG.add(wfM2);
+
+/* Inner core */
+const coreM=new THREE.Mesh(new THREE.SphereGeometry(.55,32,32),new THREE.MeshBasicMaterial({color:0x4a0080,transparent:true,opacity:.9}));
+GG.add(coreM);
+
+/* Orbit ring */
+const ringM=new THREE.Mesh(new THREE.TorusGeometry(2.1,.01,6,80),new THREE.MeshBasicMaterial({color:0xf3e5ab,transparent:true,opacity:.3}));
+ringM.rotation.x=Math.PI/3;GG.add(ringM);
+
+/* Orbiting planets */
+const PL=[],PLG=new THREE.Group();S.add(PLG);
+const plC=[0xf3e5ab,0xff9eb5,0xe91e8c,0x7c4dff,0xffd700,0x80d8ff];
+const plS=[.11,.08,.13,.09,.1,.12];
+for(let i=0;i<6;i++){
+  const pm=new THREE.Mesh(new THREE.SphereGeometry(plS[i],14,14),new THREE.MeshBasicMaterial({color:plC[i]}));
+  const glow=new THREE.Mesh(new THREE.SphereGeometry(plS[i]*2.2,14,14),new THREE.MeshBasicMaterial({color:plC[i],transparent:true,opacity:.15}));
+  pm.add(glow);
+  pm.userData={a:i*(Math.PI*2/6),r:2.8+Math.random()*.5,sp:.25+Math.random()*.25,yo:Math.sin(i)*.4};
+  PL.push(pm);PLG.add(pm);
+}
+
+/* Particles geometry and buffers */
+const PC=3800;
+const pGeo=new THREE.BufferGeometry();
+const pp=new Float32Array(PC*3);
+const pc=new Float32Array(PC*3);
+const ps=new Float32Array(PC);
+
+const ppSource=new Float32Array(PC*3);
+const ppTarget=new Float32Array(PC*3);
+const pcSource=new Float32Array(PC*3);
+const pcTarget=new Float32Array(PC*3);
+
+const pv=[];
+for(let i=0;i<PC;i++){
+  // Start clustered at center
+  pp[i*3]=(Math.random()-.5)*.3;
+  pp[i*3+1]=(Math.random()-.5)*.3;
+  pp[i*3+2]=(Math.random()-.5)*.3;
+  
+  const col=new THREE.Color(0x7c4dff);
+  pc[i*3]=col.r;pc[i*3+1]=col.g;pc[i*3+2]=col.b;
+  ps[i]=Math.random()*2.2+.6;
+  
+  // Random burst velocities
+  pv.push({
+    x:(Math.random()-.5)*(4.5+Math.random()*4),
+    y:(Math.random()-.5)*(4.5+Math.random()*4),
+    z:(Math.random()-.5)*3.5
+  });
+}
+pGeo.setAttribute('position',new THREE.BufferAttribute(pp,3));
+pGeo.setAttribute('color',new THREE.BufferAttribute(pc,3));
+pGeo.setAttribute('size',new THREE.BufferAttribute(ps,1));
+
+const pMat=new THREE.ShaderMaterial({
+  uniforms:{uO:{value:0}},
+  vertexShader:`
+    attribute float size;
+    attribute vec3 color;
+    varying vec3 vC;
+    void main(){
+      vC=color;
+      vec4 mv=modelViewMatrix*vec4(position,1.);
+      gl_PointSize=size*(300./-mv.z);
+      gl_Position=projectionMatrix*mv;
+    }
+  `,
+  fragmentShader:`
+    varying vec3 vC;
+    uniform float uO;
+    void main(){
+      float d=length(gl_PointCoord-.5)*2.;
+      if(d>1.)discard;
+      float a=(1.-smoothstep(.15,.95,d))*uO;
+      gl_FragColor=vec4(vC,a);
+    }
+  `,
+  transparent:true,vertexColors:true,depthWrite:false,blending:THREE.AdditiveBlending
+});
+const PS=new THREE.Points(pGeo,pMat);
+PS.visible=false;S.add(PS);
+
+/* Text Targets Generation */
+function mkTgt(n){
+  const cv=document.createElement('canvas');cv.width=1000;cv.height=240;
+  const cx=cv.getContext('2d');
+  cx.fillStyle='#000';cx.fillRect(0,0,1000,240);
+  cx.fillStyle='#fff';cx.textAlign='center';cx.textBaseline='middle';
+  cx.font='bold 54px serif';cx.fillText('Happy Birthday,',500,80);
+  cx.font='bold 44px serif';cx.fillText('Sharmila Kumar! ✦',500,165);
+  const d=cx.getImageData(0,0,1000,240).data,pts=[];
+  for(let y=0;y<240;y+=3)for(let x=0;x<1000;x+=3)if(d[(y*1000+x)*4]>100)pts.push({x,y});
+  const o=[];
+  for(let i=0;i<n;i++){
+    const p=pts[~~(Math.random()*pts.length)]||{x:500,y:120};
+    o.push({
+      x:(p.x/1000-.5)*11,
+      y:-(p.y/240-.5)*2.8,
+      z:(Math.random()-.5)*.35
+    });
+  }
+  return o;
+}
+const tgts=mkTgt(PC);
+
+/* Heart Targets Generation */
+function mkHeartTgt(n) {
+  const o = [];
+  for (let i = 0; i < n; i++) {
+    const t = Math.random() * Math.PI * 2;
+    const r = 0.15 + 0.85 * Math.random();
+    const x = r * 16 * Math.pow(Math.sin(t), 3);
+    const y = r * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    const z = (Math.random() - 0.5) * 6;
+    o.push({
+      x: x * 0.22,
+      y: y * 0.22 - 0.2, // Shift down slightly to clear space for the quote above
+      z: z * 0.22
+    });
+  }
+  return o;
+}
+const heartTgts = mkHeartTgt(PC);
+
+/* Web Audio API Music Box Synthesizer */
+let audioCtx = null;
+let masterGain = null;
+let isMuted = false;
+let songLoopTimeout = null;
+
+function initAudio() {
+  if (audioCtx) return;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  try {
+    audioCtx = new AudioContext();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.setValueAtTime(0.75, audioCtx.currentTime);
+    masterGain.connect(audioCtx.destination);
+    
+    // Play the song loop
+    playMusicBoxSong();
+  } catch(e) {}
+}
+
+function playMusicBoxSong() {
+  if (!audioCtx || isMuted) return;
+
+  // Bright, Uplifting, Magical Celeste & Harp Theme (in C Major)
+  const melody = [
+    { f: 523.25, d: 0.6 }, { f: 659.25, d: 0.6 }, { f: 783.99, d: 0.9 }, { f: 880.00, d: 0.6 }, { f: 783.99, d: 1.2 },
+    { f: 659.25, d: 0.6 }, { f: 523.25, d: 0.6 }, { f: 587.33, d: 0.6 }, { f: 659.25, d: 0.6 }, { f: 783.99, d: 1.2 },
+    
+    { f: 880.00, d: 0.6 }, { f: 1046.50, d: 0.6 }, { f: 783.99, d: 0.9 }, { f: 659.25, d: 0.6 }, { f: 587.33, d: 1.2 },
+    { f: 523.25, d: 0.6 }, { f: 587.33, d: 0.6 }, { f: 659.25, d: 0.6 }, { f: 783.99, d: 0.6 }, { f: 1046.50, d: 1.8 }
+  ];
+
+  const chords = [
+    { p: [261.63, 329.63, 392.00], t: 0, dur: 3.9 },    // C Major
+    { p: [349.23, 440.00, 523.25], t: 3.9, dur: 3.6 },  // F Major
+    { p: [293.66, 349.23, 440.00], t: 7.5, dur: 3.9 },  // D minor
+    { p: [392.00, 493.88, 587.33], t: 11.4, dur: 3.9 }  // G Major
+  ];
+
+  const now = audioCtx.currentTime;
+  let scheduleTime = now + 0.2;
+
+  // Play magical harp melody
+  melody.forEach((note) => {
+    scheduleHarpTone(note.f, scheduleTime, note.d, 0.09);
+    scheduleTime += note.d * 1.05;
+  });
+
+  // Play backing warm pads
+  chords.forEach((c) => {
+    c.p.forEach((pitch) => {
+      schedulePadTone(pitch * 0.5, now + 0.2 + c.t, c.dur, 0.03); // octave lower for depth
+    });
+  });
+
+  // Loop every 16 seconds
+  songLoopTimeout = setTimeout(playMusicBoxSong, 16000);
+}
+
+function scheduleHarpTone(freq, startTime, duration, volume) {
+  if (!audioCtx) return;
+  
+  // Detuned pair to create a lush, shimmering chorus effect
+  const freqs = [freq, freq * 1.004];
+  
+  freqs.forEach((f, idx) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+    
+    osc.type = idx === 0 ? 'sine' : 'triangle';
+    osc.frequency.setValueAtTime(f, startTime);
+    
+    // Instant sweet pluck attack, followed by long smooth decay
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(volume, startTime + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.6);
+    
+    // Bright bell/harp resonance filter
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(3000, startTime);
+    
+    osc.connect(gain);
+    gain.connect(filter);
+    filter.connect(masterGain);
+    
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.8);
+  });
+}
+
+function schedulePadTone(freq, startTime, duration, volume) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const filter = audioCtx.createBiquadFilter();
+  
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, startTime);
+  
+  // Warm, slow-swelling pad chords
+  gain.gain.setValueAtTime(0, startTime);
+  gain.gain.linearRampToValueAtTime(volume, startTime + 0.6);
+  gain.gain.setValueAtTime(volume, startTime + duration - 0.5);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+  
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(600, startTime);
+  
+  osc.connect(gain);
+  gain.connect(filter);
+  filter.connect(masterGain);
+  
+  osc.start(startTime);
+  osc.stop(startTime + duration + 0.2);
+}
+
+function playUnlockSweep() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  try {
+    const ctx = new AudioContext();
+    const freqs = [261.63, 329.63, 392.00, 493.88, 523.25]; // lush chime sweep
+    const now = ctx.currentTime;
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+      osc.frequency.value = f;
+      const start = now + idx * 0.08;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.15 / freqs.length, start + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 2.0);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 2.2);
+    });
+  } catch(e) {}
+}
+
+function playFinalSweetChime() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  try {
+    const ctx = new AudioContext();
+    const freqs = [523.25, 659.25, 783.99, 987.77, 1046.50]; // sweet final ring
+    const now = ctx.currentTime;
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      const start = now + idx * 0.06;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.1 / freqs.length, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 2.0);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 2.1);
+    });
+  } catch(e) {}
+}
+
+/* Mouse and interactive rotation */
+const M={x:0,y:0,tx:0,ty:0};
+let isDragging=false, prevMousePos={x:0,y:0};
+const dragRotation={x:0,y:0};
+
+addEventListener('mousemove',e=>{
+  M.tx=(e.clientX/W()-.5)*2;M.ty=-(e.clientY/H()-.5)*2;
+  if(isDragging && phase==='idle'){
+    const dX=e.clientX-prevMousePos.x;
+    const dY=e.clientY-prevMousePos.y;
+    dragRotation.y+=dX*.008;
+    dragRotation.x+=dY*.008;
+    prevMousePos.x=e.clientX;
+    prevMousePos.y=e.clientY;
+  }
+});
+
+addEventListener('mousedown',e=>{
+  if(phase!=='idle') return;
+  isDragging=true;
+  prevMousePos.x=e.clientX;
+  prevMousePos.y=e.clientY;
+});
+
+addEventListener('mouseup',()=>{isDragging=false;});
+addEventListener('mouseleave',()=>{isDragging=false;});
+
+/* Touch interactive support */
+addEventListener('touchstart',e=>{
+  if(phase!=='idle') return;
+  isDragging=true;
+  prevMousePos.x=e.touches[0].clientX;
+  prevMousePos.y=e.touches[0].clientY;
+},{passive:true});
+
+addEventListener('touchmove',e=>{
+  M.tx=(e.touches[0].clientX/W()-.5)*2;M.ty=-(e.touches[0].clientY/H()-.5)*2;
+  if(isDragging && phase==='idle'){
+    const dX=e.touches[0].clientX-prevMousePos.x;
+    const dY=e.touches[0].clientY-prevMousePos.y;
+    dragRotation.y+=dX*.008;
+    dragRotation.x+=dY*.008;
+    prevMousePos.x=e.touches[0].clientX;
+    prevMousePos.y=e.touches[0].clientY;
+  }
+},{passive:true});
+
+addEventListener('touchend',()=>{isDragging=false;});
+
+let phase='idle',burst=false,clk=new THREE.Clock(),morphProgress={val:0};
+
+/* Show CTA */
+setTimeout(()=>{
+  gsap.fromTo('#p1',{opacity:0,y:25},{opacity:1,y:0,duration:0.8,ease:'power2.out'});
+},150);
+
+/* Click Unlock */
+document.getElementById('btn').addEventListener('click',()=>{
+  if(phase!=='idle')return;
+  phase='burst';
+  
+  // Play sweep + initialize looping background music box
+  playUnlockSweep();
+  initAudio();
+  
+  // Fade in Mute Button
+  gsap.to('#mute-btn',{opacity:1,pointerEvents:'auto',duration:0.6});
+  
+  gsap.to('#p1',{opacity:0,y:-20,duration:.4,ease:'power2.in'});
+  gsap.to('#hint',{opacity:0,duration:.3});
+
+  /* Warm scene transition */
+  gsap.to(L3,{intensity:10,duration:0.8,ease:'expo.out'});
+  gsap.to(L1.color,{r:1,g:.88,b:.75,duration:0.8});
+  gsap.to(L2.color,{r:.97,g:.7,b:.4,duration:0.8});
+  const bg={r:.031,g:.027,b:.067};
+  gsap.to(bg,{r:.08,g:.04,b:.02,duration:1.0,onUpdate(){S.background.setRGB(bg.r,bg.g,bg.b);}});
+
+  /* Unfold crystal panels */
+  panels.forEach((p,i)=>{
+    const n=p.userData.n,d=3.8+i*.25,dl=i*.02;
+    gsap.to(p.position,{x:n.x*d,y:n.y*d,z:n.z*d,duration:0.6,delay:dl,ease:'back.out(1.4)'});
+    gsap.to(p.rotation,{x:Math.random()*Math.PI*1.5,y:Math.random()*Math.PI*1.5,duration:0.8,delay:dl,ease:'expo.out'});
+    gsap.to(p.material,{opacity:0,emissiveIntensity:1,duration:0.4,delay:dl+.2,ease:'power2.in'});
+  });
+  gsap.to([wfM.material,wfM2.material,coreM.material],{opacity:0,duration:0.3,stagger:0.05});
+  gsap.to(ringM.material,{opacity:0,duration:0.3});
+
+  /* Particle burst */
+  PS.visible=true;
+  gsap.to(pMat.uniforms.uO,{value:1,duration:0.3});
+  const bCols=[0xf3e5ab,0xff6b35,0xe91e8c,0xffd700,0xff9eb5,0x7c4dff];
+  for(let i=0;i<PC;i++){
+    const col=new THREE.Color(bCols[~~(Math.random()*bCols.length)]);
+    pc[i*3]=col.r;pc[i*3+1]=col.g;pc[i*3+2]=col.b;
+  }
+  pGeo.attributes.color.needsUpdate=true;
+  burst=true;
+
+  setTimeout(()=>{
+    burst=false;
+    
+    // Copy positions to source
+    for(let i=0;i<PC*3;i++){
+      ppSource[i]=pp[i];
+      pcSource[i]=pc[i];
+    }
+    
+    // Set text target destinations
+    for(let i=0;i<PC;i++){
+      ppTarget[i*3]=tgts[i].x;
+      ppTarget[i*3+1]=tgts[i].y;
+      ppTarget[i*3+2]=tgts[i].z;
+      
+      const gc=new THREE.Color().setHSL(.09+Math.random()*.08,.95,.55+Math.random()*.25);
+      pcTarget[i*3]=gc.r;pcTarget[i*3+1]=gc.g;pcTarget[i*3+2]=gc.b;
+    }
+    
+    morphProgress.val=0;
+    phase='morph_text';
+    
+    // Transition particles to text shape
+    gsap.to(morphProgress,{val:1,duration:1.2,ease:'power2.out',onComplete:()=>{
+      phase='card';
+      const card=document.getElementById('card');
+      card.style.opacity='1';card.style.pointerEvents='auto';
+      gsap.fromTo('#ci',{y:40,scale:.95},{y:0,scale:1,duration:0.8,ease:'back.out(1.5)'});
+    }});
+  },800);
+});
+
+/* Final Morph: Close card -> morph to beating heart constellation */
+document.getElementById('cb').addEventListener('click',()=>{
+  gsap.to('#card',{opacity:0,duration:0.6,ease:'power2.in',onComplete:()=>{
+    document.getElementById('card').style.pointerEvents='none';
+    
+    playFinalSweetChime();
+    
+    // Fade out/scale down orbiting planets and crystal group completely
+    gsap.to(PLG.scale,{x:0,y:0,z:0,duration:1.2,ease:'power2.inOut'});
+    gsap.to(GG.scale,{x:0,y:0,z:0,duration:0.6});
+    
+    // Set up morphing to heart
+    for(let i=0;i<PC*3;i++){
+      ppSource[i]=pp[i];
+      pcSource[i]=pc[i];
+    }
+    
+    for(let i=0;i<PC;i++){
+      ppTarget[i*3]=heartTgts[i].x;
+      ppTarget[i*3+1]=heartTgts[i].y;
+      ppTarget[i*3+2]=heartTgts[i].z;
+      
+      const rc = new THREE.Color().setHSL(0.95 + Math.random()*0.05, 0.9, 0.5 + Math.random()*0.2);
+      pcTarget[i*3]=rc.r;pcTarget[i*3+1]=rc.g;pcTarget[i*3+2]=rc.b;
+    }
+    
+    morphProgress.val=0;
+    phase='morph_heart';
+    
+    gsap.to(morphProgress,{val:1,duration:1.6,ease:'power3.out',onComplete:()=>{
+      phase='heart';
+      
+      // Fade in the motivational quote card smoothly
+      const qc=document.getElementById('quote-card');
+      qc.style.opacity='1';
+      qc.style.pointerEvents='auto';
+    }});
+  }});
+});
+
+/* Mute Toggle */
+document.getElementById('mute-btn').addEventListener('click',()=>{
+  isMuted = !isMuted;
+  if(masterGain){
+    masterGain.gain.setValueAtTime(isMuted ? 0 : 0.75, audioCtx.currentTime);
+  }
+  document.getElementById('mute-btn').innerText = isMuted ? '🔇' : '🔊';
+});
+
+/* Click outside quote box to return to wishes card */
+document.getElementById('quote-card').addEventListener('click',(e)=>{
+  if(phase==='heart' && e.target===document.getElementById('quote-card')){
+    // Fade out quote card
+    gsap.to('#quote-card',{opacity:0,duration:0.6,onComplete:()=>{
+      document.getElementById('quote-card').style.pointerEvents='none';
+    }});
+    
+    // Play chime sweep
+    playUnlockSweep();
+    
+    // Scale back up the crystal and orbiting planets
+    gsap.to(PLG.scale,{x:1,y:1,z:1,duration:1.2,ease:'power2.out'});
+    gsap.to(GG.scale,{x:1,y:1,z:1,duration:1.2,ease:'power2.out'});
+    
+    // Save current coordinates
+    for(let i=0;i<PC*3;i++){
+      ppSource[i]=pp[i];
+      pcSource[i]=pc[i];
+    }
+    
+    // Map targets back to starlight text
+    for(let i=0;i<PC;i++){
+      ppTarget[i*3]=tgts[i].x;
+      ppTarget[i*3+1]=tgts[i].y;
+      ppTarget[i*3+2]=tgts[i].z;
+      
+      const gc=new THREE.Color().setHSL(.09+Math.random()*.08,.95,.55+Math.random()*.25);
+      pcTarget[i*3]=gc.r;pcTarget[i*3+1]=gc.g;pcTarget[i*3+2]=gc.b;
+    }
+    
+    morphProgress.val=0;
+    phase='morph_text';
+    
+    // Reset heart points scale
+    gsap.to(PS.scale,{x:1,y:1,z:1,duration:0.8});
+    
+    gsap.to(morphProgress,{val:1,duration:1.2,ease:'power2.out',onComplete:()=>{
+      phase='card';
+      const card=document.getElementById('card');
+      card.style.opacity='1';card.style.pointerEvents='auto';
+      gsap.fromTo('#ci',{y:40,scale:.95},{y:0,scale:1,duration:0.8,ease:'back.out(1.5)'});
+    }});
+  }
+});
+
+const lerp=(a,b,p)=>a+(b-a)*p;
+
+/* Render loop */
+const ci=document.getElementById('ci');
+function tick(){
+  requestAnimationFrame(tick);
+  const t=clk.getElapsedTime();
+  M.x+=(M.tx-M.x)*.04;M.y+=(M.ty-M.y)*.04;
+
+  if(phase==='idle'){
+    const b=1+Math.sin(t*1.35)*.045;
+    GG.scale.setScalar(b);
+
+    GG.rotation.y+=(dragRotation.y-GG.rotation.y)*.08+t*.005;
+    GG.rotation.x+=(dragRotation.x-GG.rotation.x)*.08;
+    GG.rotation.z=Math.cos(t*.22)*.03;
+
+    const mouseDist=Math.sqrt(M.x*M.x+M.y*M.y);
+    const bloomAmount=Math.max(0,1.2-mouseDist);
+    panels.forEach((p,i)=>{
+      const n=p.userData.n;
+      p.position.copy(p.userData.o).addScaledVector(n,bloomAmount*.35);
+    });
+
+    ringM.rotation.z=t*.1;
+    wfM2.rotation.y=-t*.12;
+    C.position.x=M.x*.35;C.position.y=M.y*.22;C.lookAt(0,0,0);
+    L1.intensity=3.5+Math.sin(t*2.1)*.8;
+    L2.intensity=2.5+Math.cos(t*1.7)*.6;
+  }
+
+  if(burst){
+    for(let i=0;i<PC;i++){
+      pp[i*3]+=pv[i].x*.024*(1+Math.sin(t*4)*.2);
+      pp[i*3+1]+=pv[i].y*.024;
+      pp[i*3+2]+=pv[i].z*.02;
+    }
+    pGeo.attributes.position.needsUpdate=true;
+  }
+
+  if(phase==='morph_text'){
+    pGeo.attributes.position.needsUpdate=true;
+    pGeo.attributes.color.needsUpdate=true;
+    const progress=morphProgress.val;
+    for(let i=0;i<PC*3;i++){
+      pp[i]=lerp(ppSource[i],ppTarget[i],progress);
+      pc[i]=lerp(pcSource[i],pcTarget[i],progress);
+    }
+    C.position.x+=(M.x*.55-C.position.x)*.042;
+    C.position.y+=(M.y*.28-C.position.y)*.042;
+    C.lookAt(0,0,0);
+  }
+
+  if(phase==='card'){
+    pGeo.attributes.position.needsUpdate=true;
+    for(let i=0;i<PC;i++){
+      pp[i*3]=tgts[i].x;
+      pp[i*3+1]=tgts[i].y+Math.sin(t*0.65+i*0.09)*0.04;
+      pp[i*3+2]=tgts[i].z;
+    }
+    C.position.x+=(M.x*.55-C.position.x)*.042;
+    C.position.y+=(M.y*.28-C.position.y)*.042;
+    C.lookAt(0,0,0);
+    ci.style.transform=`perspective(1000px) rotateY(${M.x*7}deg) rotateX(${-M.y*4.5}deg)`;
+    L3.intensity=7+Math.sin(t*1.8)*.9;
+  }
+
+  if(phase==='morph_heart'){
+    pGeo.attributes.position.needsUpdate=true;
+    pGeo.attributes.color.needsUpdate=true;
+    const progress=morphProgress.val;
+    for(let i=0;i<PC*3;i++){
+      pp[i]=lerp(ppSource[i],ppTarget[i],progress);
+      pc[i]=lerp(pcSource[i],pcTarget[i],progress);
+    }
+    C.position.x+=(M.x*.55-C.position.x)*.042;
+    C.position.y+=(M.y*.28-C.position.y)*.042;
+    C.lookAt(0,0,0);
+  }
+  
+  if(phase==='heart'){
+    pGeo.attributes.position.needsUpdate=true;
+    
+    // Heartbeat pulse rhythm
+    const pulse = 1 + Math.sin(t * 5.0) * 0.05 + Math.sin(t * 10.0) * 0.025;
+    PS.scale.setScalar(pulse);
+    PS.rotation.y = t * 0.12;
+    
+    for(let i=0;i<PC;i++){
+      pp[i*3]=heartTgts[i].x;
+      pp[i*3+1]=heartTgts[i].y + Math.sin(t * 0.8 + i * 0.1) * 0.03;
+      pp[i*3+2]=heartTgts[i].z;
+    }
+    
+    C.position.x+=(M.x*.55-C.position.x)*.042;
+    C.position.y+=(M.y*.28-C.position.y)*.042;
+    C.lookAt(0,0,0);
+    L3.intensity=7+Math.sin(t*2.0)*1.2;
+  }
+
+  /* Orbit planets */
+  PL.forEach(p=>{
+    p.userData.a+=p.userData.sp*.011;
+    const a=p.userData.a,r=p.userData.r;
+    p.position.set(Math.cos(a)*r,p.userData.yo+Math.sin(t*.6+a)*.28,Math.sin(a)*r);
+  });
+
+  R.render(S,C);
+}
+tick();
+
+window.addEventListener('resize',()=>{
+  C.aspect=W()/H();C.updateProjectionMatrix();
+  R.setSize(W(),H());
+  R.setPixelRatio(Math.min(devicePixelRatio,2));
+});
+})();
+</script>
+</body>
+</html>
